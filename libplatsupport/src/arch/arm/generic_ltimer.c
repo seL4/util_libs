@@ -87,6 +87,7 @@ int set_timeout(void *data, uint64_t ns, timeout_type_t type)
         return ETIME;
     }
     generic_timer_set_compare(freq_ns_and_hz_to_cycles(ns, ltimer->freq));
+    generic_timer_unmask_irq();
 
     return 0;
 }
@@ -104,7 +105,7 @@ static int handle_irq(void *data, ps_irq_t *irq)
     if (ltimer->period) {
         set_timeout(data, ltimer->period, TIMEOUT_PERIODIC);
     } else {
-        generic_timer_set_compare(UINT64_MAX);
+        generic_timer_mask_irq();
     }
 
     /* Interrupts are only generated for the timeout portion */
@@ -123,7 +124,7 @@ static int reset(void *data)
 {
     generic_ltimer_t *generic_ltimer = data;
     generic_ltimer->period = 0;
-    generic_timer_set_compare(UINT64_MAX);
+    generic_timer_mask_irq();
     return 0;
 }
 
@@ -178,7 +179,7 @@ int ltimer_default_init(ltimer_t *ltimer, ps_io_ops_t ops, ltimer_callback_fn_t 
         return ENXIO;
     }
 
-    generic_timer_set_compare(UINT64_MAX);
+    generic_timer_mask_irq();
     generic_timer_enable();
 
     /* register the IRQ we need */
