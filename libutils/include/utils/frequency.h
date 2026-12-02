@@ -17,23 +17,15 @@ typedef uint64_t freq_t;
 
 static inline uint64_t freq_cycles_and_hz_to_ns(uint64_t ncycles, freq_t hz)
 {
-    if (hz % GHZ == 0) {
-        return ncycles / (hz / GHZ);
-    } else if (hz % MHZ == 0) {
-        return ncycles * MS_IN_S / (hz / MHZ);
-    } else if (hz % KHZ == 0) {
-        return ncycles * US_IN_S / (hz / KHZ);
-    }
-
-    return (ncycles * NS_IN_S) / hz;
+    return (ncycles / hz) * NS_IN_S + ((ncycles % hz) * NS_IN_S) / hz;
 }
 
 static inline freq_t freq_cycles_and_ns_to_hz(uint64_t ncycles, uint64_t ns)
 {
-    return (ncycles * NS_IN_S) / ns;
+    return (ncycles / ns) * NS_IN_S + ((ncycles % ns) * NS_IN_S) / ns;
 }
 
 static inline uint64_t freq_ns_and_hz_to_cycles(uint64_t ns, freq_t hz)
 {
-    return (ns * hz) / NS_IN_S;
+    return (ns / NS_IN_S) * hz + ((ns % NS_IN_S) * hz) / NS_IN_S;
 }
