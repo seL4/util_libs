@@ -148,13 +148,14 @@ int ps_fdt_walk_registers(ps_io_fdt_t *io_fdt, ps_fdt_cookie_t *cookie, reg_walk
             int parent_ranges_cells = parent_ranges_prop_len / sizeof(uint32_t);
             int num_ranges = parent_ranges_cells / (num_parent_bus_address_cells + num_address_cells + num_size_cells);
             for (int j = 0; j < num_ranges; j++) {
-                const void *curr_range = (const void *)(&parent_ranges_prop[j]);
+                const void *curr_range = (const void *)(&parent_ranges_prop[j * (num_parent_bus_address_cells + num_address_cells + num_size_cells)]);
                 uint64_t child_bus_addr = READ_CELL(num_address_cells, curr_range, 0);
                 uint64_t parent_bus_addr = READ_CELL(num_parent_bus_address_cells, curr_range, num_address_cells);
                 uint64_t range_length = READ_CELL(num_size_cells, curr_range, num_address_cells + num_parent_bus_address_cells);
                 if (child_bus_addr <= curr_pmem.base_addr && child_bus_addr + range_length > curr_pmem.base_addr) {
                     uint64_t offset = curr_pmem.base_addr - child_bus_addr;
                     curr_pmem.base_addr = parent_bus_addr + offset;
+                    break;
                 }
             }
         }
